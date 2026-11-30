@@ -41,6 +41,7 @@ export function OAuthClientsPanel() {
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const [showCreateForm, setShowCreateForm] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -180,140 +181,162 @@ export function OAuthClientsPanel() {
           secret settings, never in a browser, and revoke the client as soon as
           it may have leaked.
         </p>
-      </div>
-
-      <div className="grid max-w-xl gap-4 sm:grid-cols-3">
-        <label className="grid gap-1.5 sm:col-span-3">
-          <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-            Name
-          </span>
-          <input
-            autoComplete="off"
-            className="field-input"
-            disabled={isCreating}
-            maxLength={80}
-            name="oauth-client-name"
-            onChange={(event) => setName(event.target.value)}
-            placeholder="For example: Billing app"
-            value={name}
-          />
-        </label>
-        <label className="grid gap-1.5 sm:col-span-3">
-          <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-            Sign-in return addresses (optional, one per line)
-          </span>
-          <textarea
-            className="field-input min-h-20 font-mono text-sm"
-            disabled={isCreating}
-            name="oauth-client-redirects"
-            onChange={(event) => setRedirects(event.target.value)}
-            placeholder="https://billing.example.com/oauth/callback"
-            value={redirects}
-          />
-        </label>
-        <label className="grid gap-1.5 sm:col-span-3">
-          <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-            Type
-          </span>
-          <select
-            className="field-input"
-            disabled={isCreating}
-            name="oauth-client-type"
-            onChange={(event) =>
-              setType(
-                event.target.value === "public" ? "public" : "confidential",
-              )
-            }
-            value={type}
-          >
-            <option value="confidential">
-              Confidential: a server that keeps a secret
-            </option>
-            <option value="public">
-              Public: a browser or phone app, no secret (needs return addresses)
-            </option>
-          </select>
-        </label>
-        <label className="grid gap-1.5 sm:col-span-2">
-          <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-            Access
-          </span>
-          <select
-            className="field-input"
-            disabled={isCreating}
-            name="oauth-client-scope"
-            onChange={(event) =>
-              setScope(event.target.value === "read" ? "read" : "write")
-            }
-            value={scope}
-          >
-            <option value="write">Read and write</option>
-            <option value="read">Read only</option>
-          </select>
-        </label>
-        <div className="flex items-end">
-          <button
-            className="btn-quiet min-h-12 w-full px-5 text-sm"
-            disabled={
-              isCreating || created !== null || name.trim().length === 0
-            }
-            onClick={() => void createClient()}
-            type="button"
-          >
-            {isCreating ? "Creating..." : "Create client"}
-          </button>
-        </div>
-      </div>
-
-      {created ? (
-        <div
-          className="well grid max-w-2xl gap-3 p-4"
-          data-testid="new-oauth-client"
-          role="status"
+        <button
+          className="btn-quiet mt-2 w-fit px-4 text-sm"
+          onClick={() => setShowCreateForm(true)}
+          type="button"
         >
-          <p className="text-sm font-semibold text-(--fg)">
-            {created.clientSecret
-              ? `Copy the secret for ${created.name} now. It is not shown again.`
-              : `${created.name} is ready. A public client has no secret.`}
-          </p>
-          <p className="text-sm text-(--secondary)">Client id</p>
-          <code className="block overflow-x-auto rounded-lg border border-(--border) bg-(--paper) px-3 py-2 font-mono text-sm break-all text-(--fg)">
-            {created.clientId}
-          </code>
-          {created.clientSecret ? (
-            <>
-              <p className="text-sm text-(--secondary)">Client secret</p>
-              <code className="block overflow-x-auto rounded-lg border border-(--border) bg-(--paper) px-3 py-2 font-mono text-sm break-all text-(--fg)">
-                {created.clientSecret}
-              </code>
-            </>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            {created.clientSecret ? (
+          Add OAuth client
+        </button>
+      </div>
+
+      {showCreateForm ? (
+        <>
+          <div className="grid max-w-xl gap-4 sm:grid-cols-3">
+            <label className="grid gap-1.5 sm:col-span-3">
+              <span className="text-[0.8125rem] font-semibold text-(--secondary)">
+                Name
+              </span>
+              <input
+                autoComplete="off"
+                className="field-input"
+                disabled={isCreating}
+                maxLength={80}
+                name="oauth-client-name"
+                onChange={(event) => setName(event.target.value)}
+                placeholder="For example: Billing app"
+                value={name}
+              />
+            </label>
+            <label className="grid gap-1.5 sm:col-span-3">
+              <span className="text-[0.8125rem] font-semibold text-(--secondary)">
+                Sign-in return addresses (optional, one per line)
+              </span>
+              <textarea
+                className="field-input min-h-20 font-mono text-sm"
+                disabled={isCreating}
+                name="oauth-client-redirects"
+                onChange={(event) => setRedirects(event.target.value)}
+                placeholder="https://billing.example.com/oauth/callback"
+                value={redirects}
+              />
+            </label>
+            <label className="grid gap-1.5 sm:col-span-3">
+              <span className="text-[0.8125rem] font-semibold text-(--secondary)">
+                Type
+              </span>
+              <select
+                className="field-input"
+                disabled={isCreating}
+                name="oauth-client-type"
+                onChange={(event) =>
+                  setType(
+                    event.target.value === "public" ? "public" : "confidential",
+                  )
+                }
+                value={type}
+              >
+                <option value="confidential">
+                  Confidential: a server that keeps a secret
+                </option>
+                <option value="public">
+                  Public: a browser or phone app, no secret (needs return addresses)
+                </option>
+              </select>
+            </label>
+            <label className="grid gap-1.5 sm:col-span-2">
+              <span className="text-[0.8125rem] font-semibold text-(--secondary)">
+                Access
+              </span>
+              <select
+                className="field-input"
+                disabled={isCreating}
+                name="oauth-client-scope"
+                onChange={(event) =>
+                  setScope(event.target.value === "read" ? "read" : "write")
+                }
+                value={scope}
+              >
+                <option value="write">Read and write</option>
+                <option value="read">Read only</option>
+              </select>
+            </label>
+            <div className="flex items-end">
               <button
-                className="btn-quiet"
-                onClick={() => void copySecret()}
+                className="btn-quiet min-h-12 w-full px-5 text-sm"
+                disabled={
+                  isCreating || created !== null || name.trim().length === 0
+                }
+                onClick={() => void createClient()}
                 type="button"
               >
-                {copied ? "Copied" : "Copy secret"}
+                {isCreating ? "Creating..." : "Create client"}
               </button>
-            ) : null}
-            <button
-              className="btn-quiet"
-              onClick={() => setCreated(null)}
-              type="button"
-            >
-              Done
-            </button>
+            </div>
           </div>
-        </div>
+
+          {created ? (
+            <div
+              className="well grid max-w-2xl gap-3 p-4"
+              data-testid="new-oauth-client"
+              role="status"
+            >
+              <p className="text-sm font-semibold text-(--fg)">
+                {created.clientSecret
+                  ? `Copy the secret for ${created.name} now. It is not shown again.`
+                  : `${created.name} is ready. A public client has no secret.`}
+              </p>
+              <p className="text-sm text-(--secondary)">Client id</p>
+              <code className="block overflow-x-auto rounded-lg border border-(--border) bg-(--paper) px-3 py-2 font-mono text-sm break-all text-(--fg)">
+                {created.clientId}
+              </code>
+              {created.clientSecret ? (
+                <>
+                  <p className="text-sm text-(--secondary)">Client secret</p>
+                  <code className="block overflow-x-auto rounded-lg border border-(--border) bg-(--paper) px-3 py-2 font-mono text-sm break-all text-(--fg)">
+                    {created.clientSecret}
+                  </code>
+                </>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                {created.clientSecret ? (
+                  <button
+                    className="btn-quiet"
+                    onClick={() => void copySecret()}
+                    type="button"
+                  >
+                    {copied ? "Copied" : "Copy secret"}
+                  </button>
+                ) : null}
+                <button
+                  className="btn-quiet"
+                  onClick={() => {
+                    setCreated(null);
+                    setShowCreateForm(false);
+                  }}
+                  type="button"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {error ? (
+            <p className="notice notice-danger max-w-2xl" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </>
       ) : null}
 
-      {error ? (
-        <p className="notice notice-danger max-w-2xl" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <button
+        className="btn-quiet mt-4 w-fit px-4 text-sm"
+        onClick={() => setShowCreateForm(false)}
+        type="button"
+      >
+        Hide form
+      </button>
 
       {clients === null ? null : clients.length === 0 ? (
         <p className="text-sm text-(--secondary)">No OAuth clients yet.</p>
