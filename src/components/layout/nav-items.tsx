@@ -12,7 +12,7 @@ export const primaryNavItems: ShellNavItem[] = [
   { href: "/envelopes/new", label: "New envelope" },
   { href: "/reports", label: "Reports" },
   { href: "/settings", label: "Settings" },
-  { href: "/api/v1", label: "API", target: "_blank" },
+  { href: "https://esign.globalcomputingmachines.com/api/v1", label: "API", target: "_blank" },
 ];
 
 export const ChevronLeftIcon = ChevronLeft;
