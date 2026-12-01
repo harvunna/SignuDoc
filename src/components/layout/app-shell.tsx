@@ -226,6 +226,7 @@ function AppNavLink({
           : "font-semibold text-(--secondary) hover:bg-[rgba(255,255,255,0.6)] hover:text-(--fg)",
       )}
       href={item.href}
+      target={item.target}
     >
       {item.label}
     </Link>
