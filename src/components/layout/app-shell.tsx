@@ -215,16 +215,30 @@ function AppNavLink({
   item: ShellNavItem;
 }) {
   const isActive = currentSection === resolveSection(item.href);
+  const className = cn(
+    "inline-flex min-h-9 shrink-0 items-center rounded-[0.625rem] px-3.5 text-sm transition",
+    isActive
+      ? "bg-white font-bold text-(--fg) shadow-(--shadow-xs)"
+      : "font-semibold text-(--secondary) hover:bg-[rgba(255,255,255,0.6)] hover:text-(--fg)",
+  );
+
+  if (item.external) {
+    return (
+      <a
+        className={className}
+        href={item.href}
+        rel="noreferrer"
+        target={item.target}
+      >
+        {item.label}
+      </a>
+    );
+  }
 
   return (
     <Link
       aria-current={isActive ? "page" : undefined}
-      className={cn(
-        "inline-flex min-h-9 shrink-0 items-center rounded-[0.625rem] px-3.5 text-sm transition",
-        isActive
-          ? "bg-white font-bold text-(--fg) shadow-(--shadow-xs)"
-          : "font-semibold text-(--secondary) hover:bg-[rgba(255,255,255,0.6)] hover:text-(--fg)",
-      )}
+      className={className}
       href={item.href}
       target={item.target}
     >
